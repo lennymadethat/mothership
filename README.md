@@ -1,12 +1,14 @@
 # Mothership
 
-**Your machines, in your pocket.** A mobile-first PWA that remote-controls your always-on computers — run Claude Code as chat, open a real terminal, watch live system stats, browse files, and lock/restart/shut down — through a single Cloudflare Worker relay. **No open ports, no VPN, no tunnels.**
+**Your machines, in your pocket.** Mothership is a self-hosted remote workspace for computers you control. From a phone or browser, open a native CLI chat, use a real terminal, browse files, check machine health, and manage the computer through one Cloudflare Worker relay. The bridge connects outward, so you do not expose a home network port or set up a VPN.
 
 ```
  Phone / laptop PWA  ──wss──▶  Cloudflare Worker (Durable Object per machine)  ◀──wss──  Bridge agent on each machine
 ```
 
-The bridge on each machine dials **out** to the hub; your browser connects to the same hub; a Durable Object relays messages both ways. One bearer token (`HUB_TOKEN`) gates everything. Because each machine only makes outbound connections, there's nothing to expose to the internet.
+The bridge on each machine dials **out** to the hub; your browser connects to the same hub; a Durable Object relays messages both ways. One private bearer token (`HUB_TOKEN`) gates access. The bridge runs on your computer; installing the PWA on a phone does not install or host that service.
+
+> **Before you start:** this is a self-hosted developer tool, not a one-click desktop installer. You need a Cloudflare account, Node.js on each computer you connect, and the provider CLI you plan to use. Provider sign-in and billing are managed by that CLI/provider. A subscription login and API usage billing are different options; check your provider's current terms before choosing. Mothership never needs your provider password.
 
 ## What you get
 - **Claude Code as chat** — streaming replies, markdown, tool-call chips, session resume (`claude -p --resume` under the hood). Multiple named sessions per machine, switch instantly, transcripts persist.
@@ -37,7 +39,7 @@ Ship the machine; keep your private diary out of git.
 
 ## Quick start
 
-### 1. Deploy the hub (Cloudflare Worker)
+### 1. Deploy your private hub (Cloudflare Worker)
 ```bash
 cd worker
 # edit wrangler.jsonc: set your account id, KV namespace ids, and route/domain
@@ -48,7 +50,7 @@ npx wrangler@4 secret put VAPID_PUBLIC_KEY     # optional
 npx wrangler@4 deploy
 ```
 
-### 2. Install the bridge on a machine
+### 2. Install the bridge on each computer
 PowerShell on the target machine (needs Node 20+ and, for the chat feature, Claude Code installed):
 ```powershell
 cd $env:USERPROFILE
