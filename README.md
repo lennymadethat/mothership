@@ -10,6 +10,12 @@ The bridge on each machine dials **out** to the hub; your browser connects to th
 
 > **Before you start:** this is a self-hosted developer tool, not a one-click desktop installer. You need a Cloudflare account, Node.js on each computer you connect, and the provider CLI you plan to use. Provider sign-in and billing are managed by that CLI/provider. A subscription login and API usage billing are different options; check your provider's current terms before choosing. Mothership never needs your provider password.
 
+## See how it works
+
+![Architecture diagram: your phone and computer bridge connect outward to your private Mothership hub](web/img/hiw-relay.png)
+
+Read the illustrated [How Mothership Works](web/how-it-works.html) guide for the connection flow, sessions, fleet, browser lane, standing orders, and a plain-language comparison with Second Brain. The guide explains the product; the source and downloadable bridge archive may not be the same revision, so inspect the artifact you plan to run.
+
 ## What you get
 - **Claude Code as chat** — streaming replies, markdown, tool-call chips, session resume (`claude -p --resume` under the hood). Multiple named sessions per machine, switch instantly, transcripts persist.
 - **Long-session memory** — when a context window fills up, the chat does **not** die. The bridge rolls into a fresh agent session primed with a **Persistent State** ledger (plans, todos, decisions, paths, pointers, dead ends), a short orientation brief, the **verbatim** recent transcript, and a **Recall** CLI so any older turn can be pulled back word-for-word from the on-disk archive. One continuous thread on your phone; many stitched parts under the hood. Design notes: [`docs/long-session-memory.md`](docs/long-session-memory.md).
