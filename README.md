@@ -1,5 +1,7 @@
 # Mothership
 
+![Mothership: your phone sends a message to your private relay, a Cloudflare Worker that one token opens; each of your computers dials out to it through a bridge, and replies stream back live. No open ports, no VPN, no tunnels.](docs/img/mothership-how-it-works.png)
+
 **Your machines, in your pocket.** Mothership is a self-hosted remote workspace for computers you control. From a phone or browser, open a native CLI chat, use a real terminal, browse files, check machine health, and manage the computer through one Cloudflare Worker relay. The bridge connects outward, so you do not expose a home network port or set up a VPN.
 
 ```
