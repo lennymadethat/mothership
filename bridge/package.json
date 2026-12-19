@@ -1,16 +1,16 @@
 {
   "name": "mothership-bridge",
-  "version": "1.4.0",
-  "description": "Mothership bridge agent — dials out to the hub, exposes this machine to the Mothership PWA",
+  "version": "1.9.138",
+  "description": "Mothership bridge agent â€” dials out to the hub, exposes this machine to the Mothership PWA",
   "main": "bridge.js",
   "type": "commonjs",
   "scripts": {
-    "start": "node bridge.js"
+    "start": "node bridge.js",
+    "test": "node --test lib/secure-store.test.js lib/durable-queue.test.js lib/sessions-store.test.js lib/prune-uploads.test.js lib/rotate.test.js lib/turn-model.test.js lib/turn-errors.test.js lib/failover-order.test.js lib/fleet/*.test.js lib/operator/oplog.test.js lib/operator/said.test.js lib/operator/doors.test.js lib/operator/selfcheck.test.js lib/supercarl/*.test.js hand/policy.test.js"
   },
   "dependencies": {
+    "@playwright/mcp": "0.0.80",
+    "chrome-devtools-mcp": "1.8.0",
     "ws": "^8.18.0"
-  },
-  "optionalDependencies": {
-    "@homebridge/node-pty-prebuilt-multiarch": "^0.13.1"
   }
 }

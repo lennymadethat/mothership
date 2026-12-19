@@ -8,7 +8,7 @@ const os = require('os');
 const PROJECTS = path.join(os.homedir(), '.claude', 'projects');
 
 function prettyProject(dirName) {
-  // "C--Users-lenny-Documents-my-repo" → best-effort trailing segment
+  // "C--Users-operator-Documents-my-repo" → best-effort trailing segment
   const parts = dirName.split('-').filter(Boolean);
   return parts.length ? parts.slice(-2).join('-') : dirName;
 }

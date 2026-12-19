@@ -1,8 +1,11 @@
 node_modules/
-bridge/config.json
-bridge/data/
-web/bridge.zip
-desktop/dist/
 .wrangler/
-.dev.vars
+bridge/config.json
+bridge/install.manifest.json
+bridge/data/
+bridge/hand/bin/
+desktop/dist/
+test-out/
+*.bak
 *.log
+.DS_Store

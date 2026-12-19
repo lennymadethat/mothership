@@ -1,0 +1,46 @@
+/* Media belongs to the reply, including when Aloud collapses technical detail. */
+.chat-media { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr)); gap:12px; width:100%; max-width:850px; margin:14px 0; order:3; }
+.chat-media-card { margin:0; min-width:0; overflow:hidden; border:1px solid var(--line,#293548); border-radius:16px; background:var(--panel,#121b28); color:var(--text,#e4ecf8); box-shadow:0 8px 24px #0002; }
+.chat-media-card img,.chat-media-card video { display:block; width:100%; max-height:440px; object-fit:contain; background:#080e17; }
+.chat-media-image { display:block; width:100%; padding:0; border:0; cursor:zoom-in; background:none; }
+.chat-media-image img { min-height:90px; }
+.chat-media-card video { min-height:170px; }
+.chat-media-card figcaption { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:12px 14px; }
+.chat-media-card figcaption>div { min-width:0; }
+.chat-media-card strong { display:block; font-size:13px; font-weight:600; overflow-wrap:anywhere; }
+.chat-media-card small { display:block; color:var(--muted,#95a3b9); font-size:11px; line-height:1.6; margin-top:3px; }
+.chat-media-download { display:grid; place-items:center; flex-shrink:0; width:40px; height:40px; border-radius:12px; color:#8cd9ff; background:#599eff18; text-decoration:none; font-size:22px; }
+.chat-media-audio { padding:22px 14px 6px; display:flex; align-items:center; gap:10px; }
+.chat-media-audio>span { color:#8cd9ff; font-size:30px; }
+.chat-media-audio audio { width:100%; min-width:0; }
+.chat-media-file { display:flex; align-items:center; gap:12px; padding:24px 16px; color:#8cd9ff; text-decoration:none; overflow-wrap:anywhere; }
+.chat-media-error { margin:0; padding:0 14px 14px; font-size:12px; color:#f8c88a; }
+.chat-media-error[hidden] { display:none; }
+.chat-media-dialog { width:calc(100vw - 24px); max-width:1400px; height:calc(100dvh - 32px); max-height:100dvh; padding:0; border:1px solid #35465b; border-radius:18px; color:#edf5ff; background:#0a101b; }
+.chat-media-dialog::backdrop { background:#020610ed; }
+.chat-media-toolbar { display:flex; justify-content:space-between; align-items:center; height:52px; padding:0 16px; color:#aebdd0; font-size:13px; }
+.chat-media-toolbar button { min-width:44px; min-height:44px; border:0; background:transparent; color:white; font-size:22px; cursor:pointer; }
+.chat-media-zoom-area { height:calc(100% - 52px); overflow:auto; display:flex; align-items:center; justify-content:center; }
+.chat-media-zoom-area img { max-width:100%; max-height:100%; object-fit:contain; cursor:zoom-in; }
+.chat-media-dialog.zoomed .chat-media-zoom-area { display:block; }
+.chat-media-dialog.zoomed img { max-width:none; max-height:none; cursor:zoom-out; }
+.pro-panel .chat-media { grid-template-columns:1fr; }
+@media(max-width:600px) { .chat-media { grid-template-columns:1fr; } .chat-media-card img { max-height:360px; } }
+
+.chat-media-carousel { display:flex; overflow-x:auto; scroll-snap-type:x mandatory; touch-action:pan-x; overscroll-behavior-x:contain; }
+.chat-media-carousel > button { flex:0 0 88%; scroll-snap-align:start; }
+.chat-media-preview { display:block; padding:24px 18px; color:var(--cl-link,#8cd9ff); font:500 18px/1.4 var(--cl-serif,serif); }
+.ad-shell[data-hub] .ad-acts { display:flex; }
+.ad-shell[data-hub] .ad-acts .t { display:none; }
+.ad-shell[data-hub] .chat-media-card { background:var(--cl-raise); color:var(--cl-text); border-color:var(--cl-line2); }
+.ad-shell[data-hub] .chat-media-error { color:var(--cl-muted); }
+.ad-shell[data-hub] .mu-sum { display:grid; grid-template-columns:minmax(0,1fr) 32px; gap:4px; align-items:start; }
+.ad-shell[data-hub] .mu-sum-more { margin:0; padding:0; justify-content:center; min-width:32px; min-height:32px; font-size:20px; }
+.ad-shell[data-hub] .mu-sum-more::before { content:'⌄'; }
+.ad-shell[data-hub] [data-mu-open] > .mu-sum .mu-sum-more::before { content:'⌃'; }
+.ad-shell[data-hub] .ad-thread { touch-action:auto; }
+.ad-shell[data-hub] .ad-ubub, .ad-shell[data-hub] .ad-bub > p, .ad-shell[data-hub] .mu-sum { touch-action:pan-y; }
+.ad-shell[data-hub] .ad-stuck { display:inline-flex; align-items:center; }
+.ad-shell[data-hub] .ad-meter span { display:inline; }
+.ad-shell[data-hub] .ad-attach-note { max-width:47rem; margin:0 auto 6px; font:12px/1.4 var(--cl-sans); color:var(--cl-muted); }
+@media(max-width:599px){ .ad-shell[data-hub] .ad-head{gap:5px;padding:8px;} .ad-shell[data-hub] .ad-meter i{display:none;} .ad-shell[data-hub] .ad-stuck{padding:0 8px;} }

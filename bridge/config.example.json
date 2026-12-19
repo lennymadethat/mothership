@@ -1,5 +1,11 @@
 {
   "hubUrl": "https://mothership-hub.YOUR_SUBDOMAIN.workers.dev",
-  "machine": "my-desktop",
-  "token": ""
+  "machine": "my-workstation",
+  "defaultProvider": "claude",
+  "operator": {
+    "enabled": true,
+    "model": "claude-opus-4-6",
+    "effort": "medium",
+    "telegram": false
+  }
 }

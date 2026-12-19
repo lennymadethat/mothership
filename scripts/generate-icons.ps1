@@ -1,4 +1,4 @@
-# Generates PWA icons (dark rounded square, blue M, green status dot)
+﻿# Generates PWA icons (dark rounded square, blue M, green status dot)
 Add-Type -AssemblyName System.Drawing
 $out = Join-Path (Split-Path -Parent (Split-Path -Parent $MyInvocation.MyCommand.Path)) 'web\icons'
 New-Item -ItemType Directory -Force $out | Out-Null

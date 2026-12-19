@@ -1,0 +1,40 @@
+{
+  "_comment": "GUI hand policy (slice 2, plan §3 'GUI hand spec'). Lenny's Q4 picks recorded 2026-10-02 ~13:20 PT: stop = Ctrl+Alt+Pause, grant = Ctrl+Alt+Y (Ctrl+Alt+G is taken by another app on Workstation), excluded = NONE ('I disagree with the list' — no exclusion list at all). Tiers are keyed by process image path (substring, case-insensitive), never by window class. The refusals in `refuseByName` are properties of the hand itself and apply inside every window regardless of tier. A node test parses this file so CI covers it; hand.exe reads it at arm time.",
+  "version": 1,
+  "keys": {
+    "stop":  { "mods": ["ctrl", "alt"], "key": "Pause", "vk": 19, "note": "halts at once, releases every held key/button; the hand will not arm if this cannot register" },
+    "grant": { "mods": ["ctrl", "alt"], "key": "Y",     "vk": 89, "note": "Lenny presses it to let hand.exe call SetForegroundWindow for the NEXT action only" }
+  },
+  "tiers": {
+    "read": {
+      "note": "pixels + UIA tree only; no actions (browsers go to DOM tools; AI session apps are never typed into)",
+      "paths": ["\\chrome.exe", "\\msedge.exe", "\\firefox.exe", "\\AnthropicClaude\\claude.exe", "\\Claude_", "\\ChatGPT.exe", "\\OpenAI.Codex_", "\\M365Copilot.exe", "\\Microsoft.Copilot_", "\\Copilot\\Application\\", "\\WisprFlow\\", "\\Wispr Flow.exe"]
+    },
+    "click": {
+      "note": "left-click and scroll only; never typed into (terminals and editors hold live Claude sessions)",
+      "paths": ["\\WindowsTerminal.exe", "\\OpenConsole.exe", "\\conhost.exe", "\\cmd.exe", "\\pwsh.exe", "\\powershell.exe", "\\Code.exe"]
+    },
+    "full": { "note": "everything else: UIA patterns, window messages, and — only for foreground methods slice 2 step 3 proved — SendInput" }
+  },
+  "input": { "unattendedAllowed": true, "since": "2026-10-07", "basis": "Lenny: proven", "note": "Lenny's word only (plan §3 safety rule 8). Lenny said proven on 2026-10-07: unattended (Lenny said proven 2026-10-07) — a foreground method recorded in data/hand/proven.json now needs no grant key: the proof's own input acts first take the foreground with that method (judged by re-read) and type after the stillness wait; a wire hand.act goes out at once, only into a window already in front; a touch still stops all of them. The grant key is the exception, asked only where standing orders require it: step 3's method-4 probe, and a machine where only method 4 proved." },
+  "excluded": {
+    "note": "Lenny, 2026-10-02: no exclusion list. Empty on purpose; add entries only on his word.",
+    "paths": [],
+    "titleKeywords": []
+  },
+  "refuseByName": [
+    "password field (IsPassword) or credential prompt",
+    "trade, order, transfer, pay, send-money control (an ask-Lenny line)",
+    "links inside mail and chat apps",
+    "moving, resizing, maximizing, minimizing or snapping any window (memory: never resize his window)",
+    "closing a window or tab the hand did not open",
+    "unsaved (*) documents the hand did not open",
+    "secure desktop, lock screen, System-integrity windows (cannot be reached)",
+    "another agent's conversation window (AI session apps, live Claude terminals)"
+  ],
+  "proof": {
+    "notepad": "Notepad.exe (Store Notepad 11.x under WindowsApps); the hand opens its OWN file scratch\\hand-proof-<ts>.txt and touches only that file's tab. Store Notepad 11.2607 names a TabItem '<file>. Unmodified.' / '<file>. Modified.' (measured 2026-10-02), so the tab is matched by file name (SameTabName), never by exact name, and a tab reading 'Modified.' is never closed. The hand runs elevated, so its notepad.exe is its OWN elevated Notepad instance (its own window and process), never a tab in Lenny's Medium Notepad; closing its last tab closes that window, and re-minimizing applies only to a pre-existing window that was minimized",
+    "neverTouch": "Lenny's own Notepad tabs — e.g. pid 15764's unsaved 'claude --dangerously-skip-permissio.txt. Modified.' (its TabItem name on 2026-10-02) — and any window of a live Claude Code session"
+  },
+  "screenshot": { "width": 1280, "height": 720, "scale": 1.5, "virtualScreen": { "left": -1920, "top": 0, "width": 3840, "height": 1084 }, "monitors": 2 }
+}

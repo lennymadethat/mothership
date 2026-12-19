@@ -1,0 +1,1 @@
+Apache ECharts 6.1.0 (Apache-2.0, LIFT-OK) — dist/echarts.min.js from the npm package, vendored 2026-11-03 for chart blocks in every chat (web/js/chat-rich.js). No CDN at runtime; loaded lazily only when a reply carries a chart.

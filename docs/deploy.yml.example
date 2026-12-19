@@ -1,4 +1,4 @@
-name: Deploy hub
+name: Deploy Mothership Hub
 on:
   push:
     branches: [main]
@@ -9,11 +9,22 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
-      - name: Pack bridge kit
+          node-version: 22
+      - name: Syntax & import contract check
+        shell: pwsh
+        run: |
+          node scripts/check-imports.mjs
+          if ($LASTEXITCODE -ne 0) { throw "check-imports failed" }
+      - name: Bridge unit tests
+        shell: pwsh
+        working-directory: bridge
+        run: |
+          npm ci
+          npm test
+      - name: Pack bridge.zip
         shell: pwsh
         run: ./scripts/pack-bridge.ps1
-      - name: Deploy
+      - name: Deploy Cloudflare Worker
         shell: pwsh
         working-directory: worker
         env:

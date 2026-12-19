@@ -1,99 +1,87 @@
 # Mothership
 
-![Mothership: your phone sends a message to your private relay, a Cloudflare Worker that one token opens; each of your computers dials out to it through a bridge, and replies stream back live. No open ports, no VPN, no tunnels.](docs/img/mothership-how-it-works.png)
+![Mothership architecture: phone and computer bridge connect outward to your private Cloudflare Worker relay](docs/img/mothership-how-it-works.png)
 
-**Your machines, in your pocket.** Mothership is a self-hosted remote workspace for computers you control. From a phone or browser, open a native CLI chat, use a real terminal, browse files, check machine health, and manage the computer through one Cloudflare Worker relay. The bridge connects outward, so you do not expose a home network port or set up a VPN.
+**Your machines — and a local operator watching the floor — in your pocket.**
+
+Mothership is a self-hosted remote control deck and multi-CLI agent supervisor for computers you own. From your phone or browser, run persistent coding sessions across **Claude Code**, **Codex**, **Grok CLI**, **Antigravity**, and **OpenCode**, fail over automatically when a subscription hits a usage cap, and let **CARL** (your local operator sitting beside the bridge) supervise every session with four-stage receipts and routed approvals.
 
 ```
- Phone / laptop PWA  ──wss──▶  Cloudflare Worker (Durable Object per machine)  ◀──wss──  Bridge agent on each machine
+ Phone / Browser PWA  ──wss──▶  Cloudflare Worker (Durable Object per machine)  ◀──wss──  Bridge + CARL on each machine
 ```
 
-The bridge on each machine dials **out** to the hub; your browser connects to the same hub; a Durable Object relays messages both ways. One private bearer token (`HUB_TOKEN`) gates access. The bridge runs on your computer; installing the PWA on a phone does not install or host that service.
+No open inbound ports, no VPN, and no tunnel daemons: every machine dials **out** over WebSocket, gated by your private `HUB_TOKEN`.
 
-> **Before you start:** this is a self-hosted developer tool, not a one-click desktop installer. You need a Cloudflare account, Node.js on each computer you connect, and the provider CLI you plan to use. Provider sign-in and billing are managed by that CLI/provider. A subscription login and API usage billing are different options; check your provider's current terms before choosing. Mothership never needs your provider password.
+> **Before you start:** Mothership is a self-hosted developer tool (ZIP + PowerShell installer on Windows, not a one-click cloud SaaS). You need a Cloudflare account, Node.js 20+ on each computer you connect, and whichever provider CLIs you use signed in on that computer. Mothership never asks for your provider passwords and never walks onto a metered API key automatically.
 
-## See how it works
+## What's New in This Release
 
-![Architecture diagram: your phone and computer bridge connect outward to your private Mothership hub](web/img/hiw-relay.png)
+- **CARL (Local Operator):** Sits right beside the bridge on your machine with his own conversation, standing orders, startup self-check, and read-only MCP fleet door (`what's running on the fleet right now?`).
+- **Multi-CLI Helm Failover:** Automatic flat-rate failover across Claude Code, Codex, Grok CLI, Antigravity, and OpenCode when a usage wall hits, preserving conversation continuity.
+- **Four-Stage Message Receipts:** Every message carries its own receipt trail — `sent → received → replying → done` — instead of an ambiguous green dot.
+- **Supervision Board & Routed Approvals:** Honest activity labels (including `activity unknown` when a native terminal doesn't emit telemetry), composer drafts that survive closing the app, quiet notifications while actively chatting, and approval buttons routed back to the exact session that asked.
+- **Safe Windows Installer Lifecycle:** DPAPI-protected hub token storage (`%APPDATA%\Mothership\hub-token.dpapi`, never plaintext in `config.json`), path-checked `-Status`, `update.ps1` with automatic rollback on failure, and `-Uninstall` with safety-manifest verification.
 
-Read the illustrated [How Mothership Works](web/how-it-works.html) guide for the connection flow, sessions, fleet, browser lane, standing orders, and a plain-language comparison with Second Brain. The guide explains the product; the source and downloadable bridge archive may not be the same revision, so inspect the artifact you plan to run.
+## How It Fits Together
 
-## What you get
-- **Claude Code as chat** — streaming replies, markdown, tool-call chips, session resume (`claude -p --resume` under the hood). Multiple named sessions per machine, switch instantly, transcripts persist.
-- **Long-session memory** — when a context window fills up, the chat does **not** die. The bridge rolls into a fresh agent session primed with a **Persistent State** ledger (plans, todos, decisions, paths, pointers, dead ends), a short orientation brief, the **verbatim** recent transcript, and a **Recall** CLI so any older turn can be pulled back word-for-word from the on-disk archive. One continuous thread on your phone; many stitched parts under the hood. Design notes: [`docs/long-session-memory.md`](docs/long-session-memory.md).
-- **Real terminal** — full PTY (ConPTY on Windows) in xterm.js with mobile quick-keys, pipe-mode fallback.
-- **Fleet view** — every machine (online dots, host info) plus every Cloudflare Worker with its cron schedules.
-- **Machine control** — live CPU/RAM/disk gauges, process kill, lock/restart/shutdown (double-confirmed), file browser, one-shot shell.
-- **History** — every native Claude Code session ever run on the machine, searchable, with a transcript viewer.
-- **Push notifications** — your phone buzzes when a run finishes or a machine acts up (VAPID web push, payload-free by design).
-- **PWA** — install to home screen, offline shell, dark, fast.
-
-### Memory layers (how this pairs with Second Brain)
-
-| Layer | Product | Job |
+| Folder | Role | Where It Runs |
 |---|---|---|
-| Conversation continuity | **Mothership** (this repo) | State Block + verbatim tail + `recall.mjs` across rollovers |
-| Long-term knowledge | **[Second Brain](https://github.com/lennymadethat/second-brain)** | Persistent memory for any agent: rulebook + MCP memory server + hosted vector library |
+| `worker/` | Cloudflare Worker + `MachineRelay` Durable Object; serves the PWA and relays WebSocket traffic | Cloudflare edge |
+| `bridge/` | Outbound Node agent, multi-CLI runner registry, CARL operator, and DPAPI installer/updater | Each computer you own |
+| `web/` | Vanilla JS PWA (no framework, no CDN dependencies) + illustrated [How Mothership Works](web/how-it-works.html) guide | Served by `worker/` |
+| `desktop/` | Optional Electron desktop wrapper | Your desktop |
 
-Ship the machine; keep your private diary out of git.
+## Quick Start
 
-## How it fits together
-| Piece | What it is | Where it runs |
-|---|---|---|
-| `worker/` | The hub — a Cloudflare Worker + one Durable Object per machine; serves the PWA and relays WebSocket traffic | Cloudflare edge |
-| `bridge/` | The agent that dials out from each of your machines and exposes it to the hub | Each computer you own |
-| `web/` | The PWA (vanilla JS, no framework) | Served by the worker |
-| `desktop/` | Optional Electron wrapper | Your desktop |
+### 1. Pack & Deploy Your Private Hub (Cloudflare Worker)
 
-## Quick start
+```powershell
+# From the repository root, build web/bridge.zip from the bridge source:
+.\scripts\pack-bridge.ps1
 
-### 1. Deploy your private hub (Cloudflare Worker)
-```bash
 cd worker
-# edit wrangler.jsonc: set your account id, KV namespace ids, and route/domain
-npx wrangler@4 kv namespace create HUB_KV      # paste the id into wrangler.jsonc
-npx wrangler@4 secret put HUB_TOKEN            # required — a long random string; the hub answers nothing without it
-npx wrangler@4 secret put VAPID_PRIVATE_JWK    # optional: for push notifications
-npx wrangler@4 secret put VAPID_PUBLIC_KEY     # optional
+# Edit wrangler.jsonc: set YOUR_CLOUDFLARE_ACCOUNT_ID and YOUR_HUB_KV_NAMESPACE_ID
+npx wrangler@4 kv namespace create HUB_KV
+npx wrangler@4 secret put HUB_TOKEN            # Required (32+ random bytes). Hub fails closed without it.
+npx wrangler@4 secret put VAPID_PRIVATE_JWK    # Optional: payload-free web push
+npx wrangler@4 secret put VAPID_PUBLIC_KEY     # Optional
 npx wrangler@4 deploy
 ```
 
-### 2. Install the bridge on each computer
-PowerShell on the target machine (needs Node 20+ and, for the chat feature, Claude Code installed):
+### 2. Install the Bridge on Each Windows Computer
+
 ```powershell
 cd $env:USERPROFILE
-iwr https://mothership-hub.YOUR_SUBDOMAIN.workers.dev/bridge.zip -OutFile ms-bridge.zip
+Invoke-WebRequest https://mothership-hub.YOUR_SUBDOMAIN.workers.dev/bridge.zip -OutFile ms-bridge.zip
 Expand-Archive ms-bridge.zip -DestinationPath mothership-bridge -Force
 cd mothership-bridge
-.\install.ps1 -HubUrl https://mothership-hub.YOUR_SUBDOMAIN.workers.dev -Token <HUB_TOKEN> -Machine my-desktop
+.\install.ps1 -HubUrl https://mothership-hub.YOUR_SUBDOMAIN.workers.dev -Machine my-workstation
 ```
-This installs deps, writes `config.json`, registers a `MothershipBridge` scheduled task (auto-start at logon, auto-restart on crash), and starts it. The machine shows up in the PWA within seconds.
 
-### 3. Open the PWA
-Visit your hub URL, enter your `HUB_TOKEN`, install to home screen. Done.
+Enter your `HUB_TOKEN` at the masked prompt. `install.ps1` encrypts it with Windows DPAPI for your user account, installs dependencies, registers the `MothershipBridge` scheduled task, and starts the bridge.
 
-## Security — read this before you deploy
+### 3. Manage, Update, or Uninstall
 
-Mothership can run terminal commands and shut down your computers, so treat `HUB_TOKEN` like the keys to your house.
+```powershell
+.\install.ps1 -Status                              # Check health (never prints credentials)
+.\update.ps1 -ZipPath .\ms-bridge.zip              # Safe update with automatic rollback on failure
+.\install.ps1 -Uninstall -PlanOnly                 # Preview clean removal
+.\install.ps1 -Uninstall                           # Removes task, DPAPI token, and bridge folder
+```
 
-- **The hub fails closed.** With no `HUB_TOKEN` set, the worker answers nothing: no machines, no relay, no files. There is no open mode. Set the secret before the first bridge connects.
-- **Use a long, random token** (32+ bytes). Rotate it by changing the worker secret and re-running the bridge installer with the new value.
-- **One worker, one URL.** Do not keep a second "dev" copy of the hub deployed on the same account with the same bindings; a forgotten copy without a token is an open door to every machine. If you need a staging hub, give it its own KV namespace and its own token.
-- Nothing here needs inbound ports; keep it that way. The bridge is outbound-only.
-- Push notifications are payload-free — no session content ever leaves in a push.
+See [`bridge/SETUP.md`](bridge/SETUP.md) for full recovery details and [`KIT.md`](KIT.md) for an agent paste-prompt.
 
-## Configuration
-See `bridge/config.example.json` for the bridge config shape and `worker/wrangler.jsonc` for the hub bindings (KV namespace, Durable Object, account id, optional custom domain). Replace every `YOUR_*` placeholder with your own values. [`KIT.md`](KIT.md) is a paste-prompt that walks an agent through the whole setup; [`AGENTS.md`](AGENTS.md) tells an agent running inside a Mothership session what it is standing on.
+## Security Notes
 
-## Siblings
-- [Second Brain](https://github.com/lennymadethat/second-brain): the long-term memory the chat can search.
-- [Ingester](https://github.com/lennymadethat/ingester): drop a file, get a memory.
-- [Harvester](https://github.com/lennymadethat/harvester): paste a link, get the lessons.
+- **Fails closed:** Without `HUB_TOKEN`, the Worker answers nothing — no machines, no WebSocket relay, no files.
+- **One Worker, one URL:** Do not deploy a second unauthenticated "dev" copy attached to the same KV namespace.
+- **DPAPI token protection:** `install.ps1` stores `HUB_TOKEN` encrypted under `%APPDATA%\Mothership\hub-token.dpapi` and removes plaintext `token` from `config.json`.
+- **Payload-free push:** Web push notifications carry zero chat text.
+
+## Pairing with Second Brain
+
+Mothership handles live multi-CLI session control, CARL supervision, and context rollover; [Second Brain](https://github.com/lennymadethat/second-brain) provides long-term persistent markdown + vector memory for your agents.
 
 ## License
-MIT — see [LICENSE](LICENSE). Use it, fork it, ship your own fleet.
 
-
----
-
-<sub>Built by [lennymadethat](https://lennymadethat.com).</sub>
+MIT — see [LICENSE](LICENSE).

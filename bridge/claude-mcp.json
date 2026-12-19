@@ -1,12 +1,15 @@
 {
+  "_comment": "Template. lib/claude.js resolves ${BRIDGE} to this bridge's folder and writes data/claude-mcp.resolved.json for --mcp-config. Pinned (fresh-eyes #8, bridge 1.9.19): both servers are installed in bridge/node_modules with --save-exact; `npx` is the pinned fallback only if a machine's node_modules is missing them. Never @latest — two npx@latest boots cost ~8.3 s per Claude turn.",
   "mcpServers": {
     "playwright": {
-      "command": "npx",
-      "args": ["-y", "@playwright/mcp@latest", "--browser", "chrome", "--headless"]
+      "command": "node",
+      "args": ["${BRIDGE}/node_modules/@playwright/mcp/cli.js", "--browser", "chrome", "--headless"],
+      "npx": ["-y", "@playwright/mcp@0.0.80", "--browser", "chrome", "--headless"]
     },
     "chrome-devtools": {
-      "command": "npx",
-      "args": ["-y", "chrome-devtools-mcp@latest", "--headless=true"]
+      "command": "node",
+      "args": ["${BRIDGE}/node_modules/chrome-devtools-mcp/build/src/bin/chrome-devtools-mcp.js", "--headless=true"],
+      "npx": ["-y", "chrome-devtools-mcp@1.8.0", "--headless=true"]
     }
   }
 }
